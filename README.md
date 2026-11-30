@@ -2,6 +2,8 @@
 
 # Customer Churning Prediction
 
+![Demo](docs/demo.gif)
+
 A comprehensive machine learning project that predicts customer churn for a bank using various classification algorithms, clustering techniques, and advanced hyperparameter optimization methods.
 
 ## 📊 Dataset Overview

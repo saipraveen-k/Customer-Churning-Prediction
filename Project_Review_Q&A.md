@@ -69,18 +69,18 @@
 ## 📈 Model Performance Questions
 
 ### Q10: Which models performed best and why?
-**A:** **Random Forest (87.85%)** and **XGBoost (86.70%)** performed best because:
+**A:** **Random Forest (87.85%)** and **XGBoost (86.65%)** performed best because:
 - They are ensemble methods that reduce overfitting
 - They handle complex relationships between features
 - They are robust to outliers and non-linear patterns
 - Random Forest benefited from hyperparameter tuning
 
 ### Q11: What was the worst performing model and why?
-**A:** **Decision Tree** performed worst despite showing 100% accuracy because it severely overfit the training data. It learned the training data perfectly but would not generalize to new data.
+**A:** **Linear SVM** and **Naive Bayes** did no better than always guessing "stays" (80.80%). The SVM never predicts that anyone leaves. The **Decision Tree** learned the training data perfectly (100%) but got only 79.65% of new customers right, which is overfitting. An earlier version showed 100% for the test data as well, because the tree had been trained on it by mistake.
 
 ### Q12: How did hyperparameter tuning affect model performance?
 **A:** Hyperparameter tuning marginally improved Random Forest performance:
-- Base Random Forest: 87.65% accuracy
+- Base Random Forest: 87.55% accuracy
 - RandomizedSearchCV tuned: 87.85% accuracy
 - GridSearchCV tuned: 87.70% accuracy
 The improvement was minimal, suggesting the base model was already well-optimized.
@@ -127,7 +127,7 @@ The improvement was minimal, suggesting the base model was already well-optimize
 - **Customer Segmentation**: Different customer groups require different retention strategies
 - **Feature Importance**: Age, Balance, and CreditScore were key differentiators
 - **Association Rules**: Found patterns for cross-selling and upselling opportunities
-- **Predictive Power**: Can identify at-risk customers with 87.85% accuracy
+- **Predictive Power**: 87.85% of all predictions are right, against 80.80% for always guessing "stays". About half of the customers who leave are found
 
 ### Q18: How can the bank use these results?
 **A:** The bank can use results for:
@@ -209,7 +209,7 @@ The improvement was minimal, suggesting the base model was already well-optimize
 
 ### Q26: Why was Random Forest chosen for hyperparameter tuning?
 **A:** Random Forest was chosen because:
-- It showed strong baseline performance (87.65% accuracy)
+- It showed strong baseline performance (87.55% accuracy)
 - It's robust to overfitting compared to Decision Trees
 - It provides good balance between performance and interpretability
 - It handles both numerical and categorical features well

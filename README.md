@@ -56,57 +56,15 @@ The project uses the "Churn Modeling" dataset containing **10,000 customer recor
 
 ### 5. Classification Algorithms
 
-#### Primary Models
-1. **Logistic Regression**
-   - Linear classification algorithm
-   - Train Accuracy: 79.24%
-   - Test Accuracy: 79.95%
-   - ROC AUC: 0.571
-   - Kappa Score: 0.181
+Seven models learn from 8,000 customers and are tested on 2,000 they have never seen:
 
-2. **Naive Bayes Classifier (GaussianNB)**
-   - Probabilistic classifier based on Bayes' theorem
-   - Train Accuracy: 78.19%
-   - Test Accuracy: 79.15%
-   - ROC AUC: 0.523
-   - Kappa Score: 0.063
+- **Logistic Regression**, **K-Nearest Neighbors** and **Support Vector Machine** (linear), each on scaled features
+- **Naive Bayes** (GaussianNB)
+- **Decision Tree**
+- **Random Forest**
+- **XGBoost**
 
-3. **Decision Tree Classifier**
-   - Tree-based classification algorithm
-   - Train Accuracy: 100%
-   - Test Accuracy: 100%
-   - ROC AUC: 1.0
-   - Kappa Score: 1.0
-   - **Issue**: Severe overfitting detected
-
-4. **Random Forest Classifier**
-   - Ensemble learning method with multiple decision trees
-   - Base Model:
-     - Train Accuracy: 99.99%
-     - Test Accuracy: 87.65%
-     - ROC AUC: 0.739
-     - Kappa Score: 0.546
-
-5. **K-Nearest Neighbors (KNN)**
-   - Instance-based learning algorithm
-   - Train Accuracy: 81.05%
-   - Test Accuracy: 77.05%
-   - ROC AUC: 0.509
-   - Kappa Score: 0.023
-
-6. **Support Vector Machine (SVM)**
-   - Linear kernel SVM for classification
-   - Train Accuracy: 79.89%
-   - Test Accuracy: 79.45%
-   - ROC AUC: 0.516
-   - Kappa Score: 0.159
-
-7. **XGBoost Classifier**
-   - Gradient boosting framework
-   - Train Accuracy: 95.74%
-   - Test Accuracy: 86.70%
-   - ROC AUC: 0.868
-   - Kappa Score: 0.531
+The results are in [Performance Comparison](#-performance-comparison).
 
 ### 6. Hyperparameter Optimization
 
@@ -138,16 +96,23 @@ The project uses the "Churn Modeling" dataset containing **10,000 customer recor
 
 ## 📈 Performance Comparison
 
-| Algorithm | Train Accuracy | Test Accuracy | ROC AUC | Kappa Score | Status |
-|-----------|----------------|---------------|---------|-------------|---------|
-| Logistic Regression | 79.24% | 79.95% | 0.571 | 0.181 | Baseline |
-| Naive Bayes | 78.19% | 79.15% | 0.523 | 0.063 | Poor |
-| Decision Tree | 100% | 100% | 1.0 | 1.0 | Overfitted |
-| Random Forest | 99.99% | 87.65% | 0.739 | 0.546 | Good |
-| KNN | 81.05% | 77.05% | 0.509 | 0.023 | Poor |
-| SVM | 79.89% | 79.45% | 0.516 | 0.159 | Baseline |
-| XGBoost | 95.74% | 86.70% | 0.868 | 0.531 | Good |
-| **Random Forest (Tuned)** | - | **87.85%** | - | - | **Best** |
+| Model | Train accuracy | Test accuracy | ROC AUC | Kappa | Churners found |
+|---|---|---|---|---|---|
+| *Always guess "stays"* | 79.34% | 80.80% | 0.500 | 0.000 | 0% |
+| Naive Bayes | 78.19% | 79.15% | 0.750 | 0.063 | 9% |
+| Decision Tree | 100% | 79.65% | 0.696 | 0.375 | 53% |
+| SVM (linear) | 79.34% | 80.80% | 0.546 | 0.000 | 0% |
+| Logistic Regression | 80.59% | 81.95% | 0.768 | 0.219 | 20% |
+| KNN | 87.73% | 83.40% | 0.783 | 0.386 | 40% |
+| XGBoost | 95.95% | 86.65% | 0.860 | 0.529 | 54% |
+| Random Forest | 100% | 87.55% | 0.862 | 0.537 | 50% |
+| **Random Forest (tuned)** | 91.71% | **87.85%** | **0.870** | 0.546 | 50% |
+
+Four out of five customers stay, so a model has to beat 80.8% to be worth anything. "Churners found" is the share of leaving customers the model spots.
+
+The tuned row uses the best settings from the randomized search below, trained again with a fixed random seed.
+
+> **Correction:** earlier versions of this page gave the decision tree 100% test accuracy. It had been trained on the test customers too. Trained properly, it gets 79.65%. ROC AUC is now computed from probabilities; it used to be computed from yes/no answers.
 
 ## 🔧 Technical Implementation
 
@@ -233,16 +198,18 @@ pip install pandas numpy seaborn matplotlib scikit-learn xgboost mlxtend jupyter
    jupyter notebook
    ```
 4. Open "Customer Churning Prediction.ipynb"
-5. Run cells sequentially (81 cells total)
+5. Run the cells in order. The two parameter searches near the end can take hours
 
 ## 📊 Key Findings and Insights
 
 ### Model Performance Insights
 - **Random Forest** and **XGBoost** performed best with ~87% test accuracy
-- **Decision Tree** showed perfect accuracy but severely overfit
-- **Logistic Regression** and **SVM** provided baseline performance around 80%
+- **Decision Tree** learns the training customers by heart (100%) but gets only 79.65% of new ones right, which is overfitting
+- **Linear SVM** never predicts that anyone leaves, so it is no better than guessing
+- **Logistic Regression** is just above the 80.8% you get by always guessing "stays"
 - **Hyperparameter tuning** marginally improved Random Forest performance
-- **KNN** and **Naive Bayes** performed poorly on this dataset
+- **Scaling the features** lifts KNN from 77.05% to 83.40%
+- Even the best model misses about half of the customers who leave
 
 ### Business Insights
 - **Customer Segmentation**: K-means identified 3 distinct customer groups
@@ -253,7 +220,7 @@ pip install pandas numpy seaborn matplotlib scikit-learn xgboost mlxtend jupyter
 ## 🎯 Business Applications
 
 This model can help banks:
-- **Predictive Analytics**: Identify customers at risk of churning with 87.85% accuracy
+- **Predictive Analytics**: Flag customers at risk of churning. The best model finds about half of them
 - **Customer Segmentation**: Target specific customer segments with personalized offers
 - **Resource Optimization**: Focus retention efforts on high-risk customers
 - **Cost Reduction**: Reduce customer acquisition costs through improved retention
@@ -263,7 +230,7 @@ This model can help banks:
 
 ### Current Limitations
 - **Class Imbalance**: Moderate imbalance (4:1) not addressed with sampling techniques
-- **Overfitting**: Decision Tree shows severe overfitting
+- **Missed churners**: The best model still misses about half of the customers who leave
 - **Feature Engineering**: Limited feature engineering performed
 - **Model Interpretability**: Lack of SHAP values or feature importance analysis
 

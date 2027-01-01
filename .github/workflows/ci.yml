@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # The full search trains 500 forests of up to 5,000 trees, which takes hours here
+      - name: Make the model search small
+        run: sed -i 's/start = 100, stop = 5000/start = 300, stop = 400/; s/n_iter=100/n_iter=2/; s/cv=10/cv=2/' "Customer Churning Prediction.ipynb"
+      - name: Run the whole notebook
+        run: jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=900 --output-dir /tmp "Customer Churning Prediction.ipynb"
